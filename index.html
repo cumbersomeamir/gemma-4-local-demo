@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gemma 4 Local Lab</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div class="hero__intro">
+        <p class="eyebrow">Local Gemma 4 Demo</p>
+        <h1>Gemma 4 running locally through Ollama, with a browser UI you can actually use on this Mac.</h1>
+        <p class="hero__lede">
+          This page talks to a local Ollama runtime and an installed Gemma 4 model. It is built for the fastest real local path:
+          <code>Ollama + gemma4:e2b</code> on macOS, with text, reasoning, coding, multilingual, and image understanding workflows in one place.
+        </p>
+        <div class="hero__badges">
+          <span>Local runtime</span>
+          <span>Gemma 4 via Ollama</span>
+          <span>Text + vision demo</span>
+          <span>No cloud dependency</span>
+        </div>
+      </div>
+
+      <aside class="hero__status panel">
+        <p class="eyebrow">Runtime Status</p>
+        <div class="status-row">
+          <span>Server</span>
+          <strong id="serverStatus">Checking...</strong>
+        </div>
+        <div class="status-row">
+          <span>Installed models</span>
+          <strong id="modelStatus">Checking...</strong>
+        </div>
+        <div class="status-row">
+          <span>Active model</span>
+          <strong id="activeModel">-</strong>
+        </div>
+        <div class="status-row">
+          <span>Vision input</span>
+          <strong>Enabled in demo</strong>
+        </div>
+        <div class="status-note" id="statusNote">
+          Waiting for local Ollama status.
+        </div>
+      </aside>
+    </header>
+
+    <main>
+      <section class="capabilities">
+        <div class="section-head">
+          <p class="eyebrow">Capabilities</p>
+          <h2>What this Gemma 4 demo covers</h2>
+        </div>
+
+        <div class="capability-grid">
+          <article class="panel capability-card">
+            <h3>Reasoning</h3>
+            <p>Multi-step explanations, planning, breakdowns, comparisons, and structured answers.</p>
+          </article>
+          <article class="panel capability-card">
+            <h3>Coding</h3>
+            <p>Code generation, bug-fix prompts, API explanations, and lightweight implementation help.</p>
+          </article>
+          <article class="panel capability-card">
+            <h3>Image Understanding</h3>
+            <p>Upload an image and ask for description, OCR-like reading, UI analysis, or visual questions.</p>
+          </article>
+          <article class="panel capability-card">
+            <h3>Multilingual</h3>
+            <p>Translation, rewriting, and mixed-language responses from one local model endpoint.</p>
+          </article>
+          <article class="panel capability-card">
+            <h3>Longer Context</h3>
+            <p>Built for larger prompts than tiny local chat models, useful for documents and code blocks.</p>
+          </article>
+          <article class="panel capability-card capability-card--muted">
+            <h3>Family Features</h3>
+            <p>Gemma 4 also supports broader multimodal workflows in the model family. This browser demo is wired for text and image paths first.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="workbench">
+        <div class="section-head">
+          <p class="eyebrow">Workbench</p>
+          <h2>Prompt Gemma 4 locally</h2>
+        </div>
+
+        <div class="workbench-grid">
+          <section class="panel composer">
+            <div class="field-group">
+              <label class="field">
+                <span>Installed model</span>
+                <select id="modelSelect"></select>
+              </label>
+
+              <label class="field">
+                <span>Preset workflow</span>
+                <select id="presetSelect">
+                  <option value="general">General assistant</option>
+                  <option value="reasoning">Reasoning</option>
+                  <option value="coding">Coding</option>
+                  <option value="multilingual">Multilingual</option>
+                  <option value="vision">Image understanding</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>System prompt</span>
+                <textarea id="systemPrompt" rows="3"></textarea>
+              </label>
+
+              <label class="field">
+                <span>Your prompt</span>
+                <textarea id="userPrompt" rows="8" placeholder="Ask Gemma 4 something useful."></textarea>
+              </label>
+
+              <label class="field">
+                <span>Temperature</span>
+                <input id="temperatureInput" type="range" min="0" max="1.2" step="0.1" value="0.3">
+                <small id="temperatureValue">0.3</small>
+              </label>
+
+              <label class="field field--upload">
+                <span>Optional image</span>
+                <input id="imageInput" type="file" accept="image/*">
+              </label>
+            </div>
+
+            <div class="composer-preview">
+              <div class="preview-card">
+                <div class="preview-card__label">Image preview</div>
+                <div id="imageEmpty" class="image-empty">No image loaded</div>
+                <img id="imagePreview" alt="Uploaded preview" hidden>
+              </div>
+            </div>
+
+            <div class="composer-actions">
+              <button id="runButton" class="button button--primary" type="button">Run Prompt</button>
+              <button id="clearButton" class="button" type="button">Clear</button>
+            </div>
+
+            <div class="preset-buttons">
+              <button type="button" data-prompt="Explain why binary search is O(log n) and contrast it with linear search in a way a beginner understands.">Reasoning test</button>
+              <button type="button" data-prompt="Write a JavaScript function that groups an array of objects by a given key and include a short example.">Coding test</button>
+              <button type="button" data-prompt="Translate this into Hindi and Arabic: The local Gemma 4 demo is working correctly.">Multilingual test</button>
+              <button type="button" data-prompt="Look at the uploaded image and describe the main objects, style, and likely purpose.">Vision test</button>
+            </div>
+          </section>
+
+          <section class="panel response-panel">
+            <div class="response-header">
+              <div>
+                <p class="eyebrow">Response</p>
+                <h3>Gemma 4 output</h3>
+              </div>
+              <div class="response-metrics">
+                <span id="latencyMetric">-</span>
+                <span id="tokenMetric">-</span>
+              </div>
+            </div>
+
+            <div id="responseState" class="response-state">
+              Waiting for a prompt.
+            </div>
+            <pre id="responseBox" class="response-box" hidden></pre>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

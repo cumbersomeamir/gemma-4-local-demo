@@ -1,0 +1,8 @@
+{
+  "name": "gemma-4-local-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}
